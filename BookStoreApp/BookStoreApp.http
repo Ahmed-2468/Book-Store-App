@@ -1,0 +1,11 @@
+@BookStoreApp_HostAddress = http://localhost:5008
+
+GET {{BookStoreApp_HostAddress}}/openapi/v1.json
+Accept: application/json
+
+###
+
+GET {{BookStoreApp_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
