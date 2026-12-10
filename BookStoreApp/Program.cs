@@ -2,6 +2,11 @@
 using BookStoreApp.Data;
 using BookStoreApp.Data.Seed;
 using BookStoreApp.Models;
+using BookStoreApp.Repository.Implementations;
+using BookStoreApp.Repository.Interfaces;
+using BookStoreApp.Services.Implementations;
+using BookStoreApp.Services.Interfaces;
+using BookStoreApp.Settings.Auth;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -26,6 +31,15 @@ namespace BookStoreApp
             ).AddEntityFrameworkStores<AppDbContext>()
              .AddDefaultTokenProviders();
 
+            builder.Services.Configure<JwtSettings>(
+            builder.Configuration.GetSection("JwtSettings"));
+
+            // Register repositories and unit of work
+            builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+
+            builder.Services.AddScoped<ITokenService, TokenService>();
+            builder.Services.AddScoped<IAuthService, AuthService>();
+            builder.Services.AddScoped<IEmailService, ConsoleEmailService>();
             builder.Services.AddControllers();
             // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
             //builder.Services.AddOpenApi();

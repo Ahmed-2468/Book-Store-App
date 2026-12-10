@@ -1,4 +1,4 @@
-﻿namespace BookStoreApp.Settings.Autا
+﻿namespace BookStoreApp.Settings.Auth
 {
     public class JwtSettings
     {
