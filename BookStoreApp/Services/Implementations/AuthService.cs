@@ -50,7 +50,7 @@ namespace BookStoreApp.Services.Implementations
         {
             var user = await _userManager.FindByEmailAsync(dto.Email);
 
-            if (user is null)
+            if (user is null || !await _userManager.CheckPasswordAsync(user, dto.Password))
                 throw new UnauthorizedAccessException("Invalid Email or password");
 
             var lifetime = dto.RememberMe ? TimeSpan.FromDays(30) : TimeSpan.FromDays(1);

@@ -1,6 +1,6 @@
 ﻿namespace BookStoreApp.Models
 {
-    public class Wishlist
+    public class WishlistItem
     {
         public string UserId { get; set; } = default!;
         public int BookId { get; set; }

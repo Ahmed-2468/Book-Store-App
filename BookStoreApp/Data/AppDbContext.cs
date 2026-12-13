@@ -19,7 +19,7 @@ namespace BookStoreApp.Data
         public DbSet<Coupon> Coupons { get; set; }
         public DbSet<Cart> Carts { get; set; }
         public DbSet<CartItem> CartItems { get; set; }
-        public DbSet<Wishlist> Wishlists { get; set; } = default!;
+        public DbSet<WishlistItem> WishlistItems { get; set; } = default!;
         public DbSet<OrderItem> OrderItems { get; set; } = default!;
         public DbSet<Order> Orders { get; set; } = default!; 
         public DbSet<Payment> Payments { get; set; } = default!;

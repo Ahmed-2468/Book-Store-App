@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261208172625_InitialCreate";
+    public override string LastMigrationId => "20261212220946_SecoundCreate";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -648,7 +648,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     });
             });
 
-        modelBuilder.Entity("BookStoreApp.Models.Wishlist", b =>
+        modelBuilder.Entity("BookStoreApp.Models.WishlistItem", b =>
             {
                 b.Property<string>("UserId")
                     .HasColumnType("nvarchar(450)");
@@ -663,7 +663,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("BookId");
 
-                b.ToTable("Wishlists");
+                b.ToTable("WishlistItems");
             });
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
@@ -937,7 +937,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("User");
             });
 
-        modelBuilder.Entity("BookStoreApp.Models.Wishlist", b =>
+        modelBuilder.Entity("BookStoreApp.Models.WishlistItem", b =>
             {
                 b.HasOne("BookStoreApp.Models.Book", "Book")
                     .WithMany()

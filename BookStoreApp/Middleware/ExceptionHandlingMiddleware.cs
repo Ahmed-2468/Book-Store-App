@@ -25,6 +25,7 @@ public class ExceptionHandlingMiddleware
                 BadRequestException => (400, ex.Message),
                 ConflictException => (409, ex.Message),
                 UnauthorizedAccessException => (401, ex.Message),
+                ForbiddenException => (403, ex.Message),
 
                 _ => (500, "An unexpected error occurred.")
 

@@ -38,9 +38,9 @@ namespace BookStoreApp.Data.Configurations
         }
     }
 
-    public class WishlistConfigurations : IEntityTypeConfiguration<Wishlist>
+    public class WishlistConfigurations : IEntityTypeConfiguration<WishlistItem>
     {
-        public void Configure(EntityTypeBuilder<Wishlist> b)
+        public void Configure(EntityTypeBuilder<WishlistItem> b)
         {
             b.HasKey(w => new { w.UserId, w.BookId });
             b.HasOne(w => w.Book).WithMany().HasForeignKey(w => w.BookId).OnDelete(DeleteBehavior.Cascade);
