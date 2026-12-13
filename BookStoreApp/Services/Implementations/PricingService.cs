@@ -1,5 +1,6 @@
 ﻿using BookStoreApp.Dtos.Cart;
-using BookStoreApp.Models;
+    using BookStoreApp.Models;
+using BookStoreApp.Repository.Interfaces;
 using BookStoreApp.Services.Interfaces;
 using BookStoreApp.Settings.Pricing;
 using Microsoft.Extensions.Options;
@@ -8,12 +9,44 @@ namespace BookStoreApp.Services.Implementations;
 
 public class PricingService : IPricingService
 {
-    private readonly PricingSettings _settings;
-    public PricingService(IOptions<PricingSettings> options) => _settings = options.Value;
+    private readonly PricingSettings _settings; 
+    private readonly IUnitOfWork _uow;
 
-    // لاحقًا: هنا هنراعي الـ Flash Sale الشغال
+    public PricingService(IOptions<PricingSettings> options, IUnitOfWork uow)
+    {
+        _settings = options.Value;
+        _uow = uow;
+    }
+
     public decimal GetUnitPrice(Book book) =>
         Math.Round(book.Price * (1 - book.DiscountPercent / 100m), 2);
+
+    public async Task<IReadOnlyDictionary<int, FlashPrice>> GetActiveFlashPricesAsync(IEnumerable<int> bookIds)
+    {
+        var ids = bookIds.Distinct().ToList();
+        if (ids.Count == 0) return new Dictionary<int, FlashPrice>();
+
+        var sales = await _uow.FlashSales.GetActiveByBookIdsAsync(ids);
+
+        // One offer per book is allowed, and if there are other offers, we will take the cheapest one.
+        return sales.GroupBy(s => s.BookId).ToDictionary(
+            g => g.Key,
+            g =>
+            {
+                var s = g.OrderBy(x => x.SalePrice).First();
+                return new FlashPrice(s.Id, s.SalePrice, s.StockLimit - s.Sold, s.EndAt);
+            });
+    }
+
+    public LinePrice ResolveLine(Book book, int quantity, IReadOnlyDictionary<int, FlashPrice> flash)
+    {
+        var regular = GetUnitPrice(book);
+
+        if (flash.TryGetValue(book.Id, out var f) && quantity <= f.Remaining && f.SalePrice < regular)
+            return new LinePrice(f.SalePrice, regular, f.FlashSaleId);
+
+        return new LinePrice(regular, regular, null);
+    }
 
     public bool IsCouponValid(Coupon c) =>
         c.IsActive
@@ -22,7 +55,7 @@ public class PricingService : IPricingService
 
     public CartSummaryDto Calculate(IReadOnlyCollection<PricedLine> lines, Coupon? coupon)
     {
-        var subtotal = lines.Sum(l => GetUnitPrice(l.Book) * l.Quantity);
+        var subtotal = lines.Sum(l => (l.UnitPriceOverride ?? GetUnitPrice(l.Book)) * l.Quantity);
 
         var discount = coupon is not null && IsCouponValid(coupon)
             ? Math.Round(subtotal * coupon.DiscountPercentage / 100m, 2)

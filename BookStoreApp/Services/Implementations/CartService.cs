@@ -137,21 +137,29 @@ public class CartService : ICartService
 
         Coupon? coupon = null;
         if (!string.IsNullOrEmpty(cart.CouponCode))
-            coupon = await _uow.Coupons.GetByCodeAsync(cart.CouponCode);   // لو اتبطل هيتجاهله Calculate
+            coupon = await _uow.Coupons.GetByCodeAsync(cart.CouponCode);
 
-        var lines = cart.Items.Select(i => new PricedLine(i.Book, i.Quantity)).ToList();
+        var flash = await _pricing.GetActiveFlashPricesAsync(cart.Items.Select(i => i.BookId));
+
+        var priced = cart.Items.OrderBy(i => i.Id)
+            .Select(i => (Item: i, Price: _pricing.ResolveLine(i.Book, i.Quantity, flash)))
+            .ToList();
+
+        var lines = priced.Select(p => new PricedLine(p.Item.Book, p.Item.Quantity, p.Price.UnitPrice)).ToList();
         var summary = _pricing.Calculate(lines, coupon);
 
-        var items = cart.Items.OrderBy(i => i.Id).Select(i =>
+        var items = priced.Select(p =>
         {
+            var i = p.Item;
             var t = i.Book.Translations.FirstOrDefault(x => x.Lang == lang)
                     ?? i.Book.Translations.FirstOrDefault();
-            var unit = _pricing.GetUnitPrice(i.Book);
 
             return new CartItemDto(
                 i.Id, i.BookId, t?.Title ?? "", i.Book.Author, t?.Description ?? "",
-                i.Book.ImageUrl, i.Book.Asin, unit, i.Quantity, unit * i.Quantity,
-                i.Book.FreeShipping, i.Book.Stock, i.Book.Stock >= i.Quantity);
+                i.Book.ImageUrl, i.Book.Asin, p.Price.UnitPrice, i.Quantity,
+                p.Price.UnitPrice * i.Quantity, i.Book.FreeShipping,
+                i.Book.Stock, i.Book.Stock >= i.Quantity,
+                p.Price.RegularPrice, p.Price.FlashSaleId.HasValue);
         }).ToList();
 
         return new CartDto(items, summary);

@@ -49,8 +49,13 @@ public class OrderService : IOrderService
                 throw new BadRequestException("The discount code in your cart is no longer valid. Please remove it and try again");
         }
 
-        // All the numbers are from PricingService (the same ones the user saw on the card).
-        var lines = cart.Items.Select(i => new PricedLine(i.Book, i.Quantity)).ToList();
+        // The prices (including current offers) are from PricingService, the same as what the user saw on the card.
+        var flash = await _pricing.GetActiveFlashPricesAsync(cart.Items.Select(i => i.BookId));
+        var priced = cart.Items
+            .Select(i => (Item: i, Price: _pricing.ResolveLine(i.Book, i.Quantity, flash)))
+            .ToList();
+
+        var lines = priced.Select(p => new PricedLine(p.Item.Book, p.Item.Quantity, p.Price.UnitPrice)).ToList();
         var summary = _pricing.Calculate(lines, coupon);
 
         var order = new Order
@@ -67,13 +72,14 @@ public class OrderService : IOrderService
             Payment = new Payment { Method = "CashOnDelivery", Status = PaymentStatus.Pending }
         };
 
-        foreach (var item in cart.Items)
+        foreach (var p in priced)
         {
             order.Items.Add(new OrderItem
             {
-                BookId = item.BookId,
-                Quantity = item.Quantity,
-                UnitPrice = _pricing.GetUnitPrice(item.Book)      // price when pay
+                BookId = p.Item.BookId,
+                Quantity = p.Item.Quantity,
+                UnitPrice = p.Price.UnitPrice,            // price after discount (or flash sale)
+                FlashSaleId = p.Price.FlashSaleId
             });
         }
 
@@ -86,6 +92,15 @@ public class OrderService : IOrderService
                 if (!await _uow.Books.TryDecreaseStockAsync(item.BookId, item.Quantity))
                     throw new BadRequestException(
                         $"'{BookTitle(item.Book, lang)}' is out of stock or has fewer copies than you requested");
+            }
+
+            // Discounting the quantity of the offer (atomic): If the offer is finished at this moment, we stop
+            foreach (var p in priced.Where(x => x.Price.FlashSaleId.HasValue))
+            {
+                if (!await _uow.FlashSales.TryIncreaseSoldAsync(p.Price.FlashSaleId!.Value, p.Item.Quantity))
+                    throw new BadRequestException(
+                        $"The flash sale on '{BookTitle(p.Item.Book, lang)}' has just ended or sold out. " +
+                        "Please review your cart, the price may have changed");
             }
 
             // 2) Using the coupon (if it reaches the maximum limit at that moment, it will fail)
@@ -185,6 +200,9 @@ public class OrderService : IOrderService
             // return the stock to the books
             foreach (var item in order.Items)
                 await _uow.Books.IncreaseStockAsync(item.BookId, item.Quantity);
+
+            foreach (var item in order.Items.Where(i => i.FlashSaleId.HasValue))
+                await _uow.FlashSales.DecreaseSoldAsync(item.FlashSaleId!.Value, item.Quantity);
 
             // return the coupon usage
             if (!string.IsNullOrEmpty(order.CouponCode))

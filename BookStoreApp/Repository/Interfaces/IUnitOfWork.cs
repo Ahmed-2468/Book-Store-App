@@ -18,6 +18,9 @@ namespace BookStoreApp.Repository.Interfaces
         Task CommitAsync();
         Task RollbackAsync();
         IReviewRepository Reviews { get; }
+        IFlashSaleRepository FlashSales { get; }
+        IContactMessageRepository ContactMessages { get; }
+        IStatsRepository Stats { get; }
         Task<int> SaveChangesAsync();
     }
 }

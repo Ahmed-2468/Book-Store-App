@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261212220946_SecoundCreate";
+    public override string LastMigrationId => "20261213013414_forthCreate";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -314,6 +314,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(100)
                     .HasColumnType("nvarchar(100)");
 
+                b.Property<bool>("IsRead")
+                    .HasColumnType("bit");
+
                 b.Property<string>("Message")
                     .IsRequired()
                     .HasMaxLength(2000)
@@ -474,6 +477,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
 
                 b.Property<int>("BookId")
+                    .HasColumnType("int");
+
+                b.Property<int?>("FlashSaleId")
                     .HasColumnType("int");
 
                 b.Property<int>("OrderId")

@@ -24,6 +24,10 @@ namespace BookStoreApp.Repository.Implementations
             Wishlist = new WishlistRepository(context);
             Orders = new OrderRepository(context);
             Reviews = new ReviewRepository(context);
+            FlashSales = new FlashSaleRepository(context);
+            ContactMessages = new ContactMessageRepository(context);
+            Stats = new StatsRepository(context);
+
 
         }
 
@@ -57,6 +61,10 @@ namespace BookStoreApp.Repository.Implementations
         }
 
         public IReviewRepository Reviews { get; }
+        public IFlashSaleRepository FlashSales { get; }
+
+        public IContactMessageRepository ContactMessages { get; }
+        public IStatsRepository Stats { get; }
         public Task<int> SaveChangesAsync() => _context.SaveChangesAsync();
     }
 }

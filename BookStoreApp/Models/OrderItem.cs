@@ -8,5 +8,6 @@
         public Book Book { get; set; } = default!;
         public int Quantity { get; set; }
         public decimal UnitPrice { get; set; }
+        public int? FlashSaleId { get; set; }
     }
 }

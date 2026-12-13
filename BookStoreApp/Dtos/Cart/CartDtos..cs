@@ -21,7 +21,8 @@ public class ApplyCouponDto
 public record CartItemDto(
     int Id, int BookId, string Title, string Author, string Description,
     string ImageUrl, string Asin, decimal UnitPrice, int Quantity, decimal LineTotal,
-    bool FreeShipping, int AvailableStock, bool IsAvailable);
+    bool FreeShipping, int AvailableStock, bool IsAvailable,
+    decimal RegularPrice, bool FlashSaleApplied);
 
 public record CartSummaryDto(
     int ItemsCount, decimal Subtotal, decimal Discount, decimal Shipping,
